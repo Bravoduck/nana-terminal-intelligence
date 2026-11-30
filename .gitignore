@@ -1,0 +1,23 @@
+# Secrets and local configuration
+.env
+.env.*
+*.key
+*.pem
+*token*
+*secret*
+
+# Dependencies and build output
+node_modules/
+dist-build/
+__pycache__/
+*.pyc
+
+# Editor and operating system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local planning documents
+GITHUB-RELEASE/
+*-LOCAL.md
