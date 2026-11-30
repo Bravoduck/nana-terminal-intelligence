@@ -22,13 +22,13 @@ Nana Terminal Intelligence is a private, login-gated market terminal that covers
 
 **[Open the public demo](https://bravoduck.github.io/nana-terminal-intelligence/)**
 
-The demo mirrors the production interface with sample data. It is a static build, requires no account, and is not connected to the production service.
+The demo is a frozen snapshot of the production interface: the layout, sections and figures are exactly as the terminal presented them at capture time, and nothing in it updates. The header is marked DEMO, it requires no account, and it is not connected to the production service.
 
 ## Access
 
 The production terminal is private. Every data route requires an authenticated session, sign-in is rate-limited, and accounts are provisioned by the owner. There is no public sign-up.
 
-A public demo with sample data is available in the [`demo/`](demo/) directory. The demo is a static build: it is not connected to the production service and contains no live data.
+A public demo is available in the [`demo/`](demo/) directory and hosted via the link above. The demo is a frozen snapshot of the interface: it is not connected to the production service and nothing in it updates.
 
 ## Architecture
 
@@ -41,7 +41,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the high-level design: a st
 ├── README.md               Product overview (this file)
 ├── docs/
 │   └── ARCHITECTURE.md     High-level system design
-├── demo/                   Public demo build (sample data)
+├── demo/                   Public demo (frozen snapshot of the interface)
 ├── assets/                 Screenshots and walkthrough media
 ├── SECURITY.md             Security model and disclosure
 └── LICENSE

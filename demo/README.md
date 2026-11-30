@@ -1,13 +1,12 @@
 # Public Demo
 
-A static build of the Nana Terminal Intelligence interface, populated with
-sample data.
+A frozen snapshot of the Nana Terminal Intelligence interface, published as
+a single static file.
 
-The demo is not connected to the production service. It issues no requests
-to production endpoints, requires no account, and contains no live market
-data, live plans or live outlooks. Prices, signals and results shown here
-are illustrative samples.
+The layout, sections and figures are exactly as the production terminal
+presented them at capture time. Nothing in the page updates: it contains no
+scripts, issues no requests to production endpoints and requires no account.
+The header status reads DEMO instead of the production status.
 
-Open `index.html` in a browser to run the demo locally, or use the hosted
-version linked from the repository README. The demo is a single static
-file: no build step, no network requests, no external assets.
+Open `index.html` in a browser to view the demo locally, or use the hosted
+version linked from the repository README.
