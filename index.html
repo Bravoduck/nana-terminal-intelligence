@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nana Terminal Intelligence: Public Demo</title>
+<meta name="description" content="Public demo of Nana Terminal Intelligence with sample data. A secure trading terminal for Gold, Bitcoin and Oil.">
+<style>
+:root{
+  --bg:#0b0e11; --panel:#12161b; --panel-2:#171c22; --line:#232a31;
+  --text:#e9edf1; --muted:#9aa7b2; --gold:#e3aa2e; --gold-dim:#8a6a1f;
+  --up:#3fb97c; --down:#e05d5d; --radius:6px;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
+a{color:var(--gold)}
+button{cursor:pointer;font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header.topbar{border-bottom:1px solid var(--line);background:var(--panel)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--gold)}
+.demo-tag{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#0b0e11;background:var(--gold);padding:3px 8px;border-radius:3px}
+.topbar nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+.topbar nav a{color:var(--muted);text-decoration:none;font-size:13.5px}
+.topbar nav a:hover{color:var(--text)}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+.notice{border:1px solid var(--gold-dim);background:var(--panel);border-radius:var(--radius);padding:12px 16px;color:var(--muted);font-size:13.5px;margin-bottom:22px}
+.notice strong{color:var(--text)}
+h1{font-size:24px;margin:0 0 6px}
+.lede{color:var(--muted);max-width:70ch;margin:0 0 24px}
+h2{font-size:15px;margin:0 0 12px;letter-spacing:.4px}
+section{margin-bottom:28px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.inst{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;text-align:left;color:var(--text);width:100%}
+.inst[aria-selected="true"]{border-color:var(--gold)}
+.inst .sym{font-size:13px;color:var(--muted);letter-spacing:.6px}
+.inst .px{font-family:var(--mono);font-size:24px;margin:2px 0}
+.inst .chg{font-family:var(--mono);font-size:13px}
+.up{color:var(--up)} .down{color:var(--down)}
+.chart-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.chart-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.chart-head .t{font-weight:700}
+.levels{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.levels b{color:var(--text);font-weight:600}
+svg.spark{width:100%;height:180px;display:block}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:start}
+.grid>*{min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+th{color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.5px}
+td{padding:8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13px}
+tr:last-child td{border-bottom:none}
+.grade{display:inline-block;min-width:22px;text-align:center;border:1px solid var(--gold-dim);color:var(--gold);border-radius:3px;padding:0 5px;font-weight:700}
+ul.radar{list-style:none;margin:0;padding:0}
+ul.radar li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+ul.radar li:last-child{border-bottom:none}
+ul.radar .when{font-family:var(--mono);color:var(--muted);font-size:12.5px;white-space:nowrap}
+.outlook .call{font-size:17px;font-weight:700;margin:4px 0}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted)} .kv .v{font-family:var(--mono)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat .n{font-family:var(--mono);font-size:22px}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .in{max-width:1180px;margin:0 auto;padding:18px 20px}
+@media (max-width:860px){
+  .strip{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  svg.spark{height:140px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">NANA <span>TERMINAL INTELLIGENCE</span></div>
+    <div class="demo-tag">PUBLIC DEMO</div>
+    <nav aria-label="Demo sections">
+      <a href="#market">Market</a>
+      <a href="#signals">Signals</a>
+      <a href="#outlook">Event Outlook</a>
+      <a href="#performance">Performance</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="notice"><strong>Sample data only.</strong> Every price, signal and result on this page is an illustrative sample. The production terminal is private and login-gated. This demo issues no requests to production services.</div>
+
+  <h1>A secure trading terminal for Gold, Bitcoin and Oil</h1>
+  <p class="lede">Live market data, graded signals, event outlooks and a measured track record. This demo mirrors the production interface with sample data. Select an instrument to inspect its sample chart and key levels.</p>
+
+  <section id="market" aria-label="Market overview">
+    <h2>MARKET OVERVIEW</h2>
+    <div class="strip" role="tablist" aria-label="Instruments">
+      <button class="inst" role="tab" id="tab-xau" aria-selected="true" aria-controls="chartpanel" data-sym="XAUUSD">
+        <div class="sym">GOLD · XAUUSD</div><div class="px">2,914.60</div><div class="chg up">+0.42% today (sample)</div>
+      </button>
+      <button class="inst" role="tab" id="tab-btc" aria-selected="false" aria-controls="chartpanel" data-sym="BTCUSD">
+        <div class="sym">BITCOIN · BTCUSD</div><div class="px">97,420</div><div class="chg down">−0.87% today (sample)</div>
+      </button>
+      <button class="inst" role="tab" id="tab-oil" aria-selected="false" aria-controls="chartpanel" data-sym="WTIUSD">
+        <div class="sym">CRUDE OIL · WTIUSD</div><div class="px">69.84</div><div class="chg up">+1.15% today (sample)</div>
+      </button>
+    </div>
+    <div class="chart-wrap" id="chartpanel" role="tabpanel" aria-labelledby="tab-xau" style="margin-top:12px">
+      <div class="chart-head">
+        <div class="t" id="chartTitle">XAUUSD · Sample intraday</div>
+        <div class="levels" id="chartLevels"></div>
+      </div>
+      <svg class="spark" id="spark" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="Sample price chart"></svg>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section id="signals" aria-label="Live signals">
+      <div class="panel">
+        <h2>LIVE SIGNALS (SAMPLE)</h2>
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Instrument</th><th>Direction</th><th>Entry</th><th>Stop</th><th>Target</th><th>Grade</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>XAUUSD</td><td class="up">LONG</td><td>2,908.00</td><td>2,891.50</td><td>2,941.00</td><td><span class="grade">B</span></td><td>Resting</td></tr>
+            <tr><td>BTCUSD</td><td class="down">SHORT</td><td>98,150</td><td>99,480</td><td>95,600</td><td><span class="grade">B</span></td><td>Resting</td></tr>
+            <tr><td>WTIUSD</td><td class="up">LONG</td><td>68.90</td><td>67.95</td><td>71.20</td><td><span class="grade">C</span></td><td>Watch only</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="color:var(--muted);font-size:13px;margin:12px 0 0">In production, a plan appears here only after a separate deterministic risk engine validates its entry, stop, size and aggregate open risk. Grade C plans are watch only and are never traded.</p>
+      </div>
+    </section>
+
+    <section id="outlook" aria-label="Event outlook">
+      <div class="panel outlook">
+        <h2>EVENT OUTLOOK (SAMPLE)</h2>
+        <div style="color:var(--muted);font-size:13px">US Nonfarm Payrolls · Friday 20:30 WIB</div>
+        <div class="call">Gold: SHORT if hot, LONG if cold</div>
+        <div class="kv"><span class="k">Call frozen</span><span class="v">60 min before release</span></div>
+        <div class="kv"><span class="k">Hot print (above forecast)</span><span class="v">SHORT Gold</span></div>
+        <div class="kv"><span class="k">Cold print (below forecast)</span><span class="v">LONG Gold</span></div>
+        <div class="kv"><span class="k">Scoring</span><span class="v">First 5-minute reaction</span></div>
+        <p style="color:var(--muted);font-size:13px;margin:12px 0 0">Outlook calls are written before the release and frozen one hour ahead. After the freeze they cannot be edited, and every scored call stays on the record.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section aria-label="Release radar">
+      <div class="panel">
+        <h2>RELEASE RADAR (SAMPLE WEEK)</h2>
+        <ul class="radar">
+          <li><span>ISM Manufacturing PMI</span><span class="when">Mon 22:00 WIB</span></li>
+          <li><span>EIA Crude Oil Inventories</span><span class="when">Wed 22:30 WIB</span></li>
+          <li><span>ISM Services PMI</span><span class="when">Wed 22:00 WIB</span></li>
+          <li><span>US Nonfarm Payrolls</span><span class="when">Fri 20:30 WIB</span></li>
+        </ul>
+      </div>
+    </section>
+    <section id="performance" aria-label="Performance">
+      <div class="panel">
+        <h2>PERFORMANCE (SAMPLE FIGURES)</h2>
+        <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+          <div class="stat" style="border:none;padding:0"><div class="n">128</div><div class="l">Sample signals issued</div></div>
+          <div class="stat" style="border:none;padding:0"><div class="n">41</div><div class="l">Sample outlook calls scored</div></div>
+        </div>
+        <p style="color:var(--muted);font-size:13px;margin:12px 0 0">The production scorebook is append-only. Outcomes are reported against the original entry, stop and targets, and corrections are dated entries, never silent edits. Figures above are samples for layout only.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="in">Nana Terminal Intelligence · Public demo with sample data. The production terminal is private: every data route requires an authenticated session, and accounts are provisioned by the owner.</div>
+</footer>
+<script>
+var DATA={
+  XAUUSD:{title:"XAUUSD · Sample intraday",levels:"Resistance <b>2,932.00</b> · Support <b>2,891.50</b> · Sample levels",
+    pts:[2901,2904,2903,2907,2910,2908,2912,2915,2913,2916,2919,2917,2921,2924,2922,2926,2924,2928,2926,2914.6]},
+  BTCUSD:{title:"BTCUSD · Sample intraday",levels:"Resistance <b>99,480</b> · Support <b>95,600</b> · Sample levels",
+    pts:[98400,98250,98380,98100,97950,98020,97800,97650,97720,97500,97380,97450,97200,97100,97250,97050,96900,97020,96850,97420]},
+  WTIUSD:{title:"WTIUSD · Sample intraday",levels:"Resistance <b>71.20</b> · Support <b>67.95</b> · Sample levels",
+    pts:[68.9,69.0,68.8,69.1,69.3,69.2,69.5,69.4,69.7,69.6,69.9,69.8,70.1,70.0,70.2,70.1,70.3,70.2,70.4,69.84]}
+};
+function draw(sym){
+  var d=DATA[sym], svg=document.getElementById("spark");
+  var min=Math.min.apply(null,d.pts), max=Math.max.apply(null,d.pts), pad=(max-min)*0.15||1;
+  min-=pad; max+=pad;
+  var W=600,H=180, step=W/(d.pts.length-1);
+  var line=d.pts.map(function(p,i){return (i*step).toFixed(1)+","+(H-((p-min)/(max-min))*H).toFixed(1)}).join(" ");
+  var last=d.pts[d.pts.length-1], ly=H-((last-min)/(max-min))*H;
+  svg.innerHTML='<polyline points="'+line+'" fill="none" stroke="#e3aa2e" stroke-width="2"/>'+
+    '<circle cx="'+W+'" cy="'+ly.toFixed(1)+'" r="4" fill="#e3aa2e"/>';
+  document.getElementById("chartTitle").textContent=d.title;
+  document.getElementById("chartLevels").innerHTML=d.levels;
+  document.getElementById("chartpanel").setAttribute("aria-labelledby","tab-"+sym.slice(0,3).toLowerCase());
+}
+document.querySelectorAll(".inst").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll(".inst").forEach(function(b){b.setAttribute("aria-selected","false")});
+    btn.setAttribute("aria-selected","true");
+    draw(btn.getAttribute("data-sym"));
+  });
+});
+draw("XAUUSD");
+</script>
+</body>
+</html>
