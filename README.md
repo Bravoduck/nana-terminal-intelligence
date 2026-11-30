@@ -4,6 +4,10 @@ A secure trading terminal for Gold, Bitcoin and Oil. Live market data, graded si
 
 Nana Terminal Intelligence is a private, login-gated market terminal that covers three instruments only: XAUUSD (Gold), BTC (Bitcoin) and OIL (WTI crude). It combines live market monitoring, a structured signal workflow with deterministic risk validation, and a pre-release event outlook system whose calls are frozen before each release and scored against the market's actual first reaction.
 
+![Nana Terminal Intelligence sign-in](assets/sign-in.png)
+
+*The terminal opens on a private sign-in. Accounts are provisioned by the owner, and every data route sits behind the session. The public demo linked below runs the same interface on a frozen snapshot, no sign-in needed.*
+
 ## Features
 
 - **Market overview**: live prices, session context and the day's dominant price drivers for Gold, Bitcoin and Oil in a single view.
@@ -32,7 +36,30 @@ A public demo is available in the [`demo/`](demo/) directory and hosted via the 
 
 ## Architecture
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the high-level design: a static terminal front end, an authenticated state service, a scheduled analysis pipeline, and a deterministic risk engine that validates every plan before publication.
+Nana Terminal Intelligence is built as four cooperating layers. The design rule that holds the system together: **analysis proposes, deterministic code decides, and every decision is recorded.**
+
+```mermaid
+flowchart LR
+    A[Public data sources] --> B[Collection and analysis pipeline]
+    B --> C[Deterministic risk engine]
+    C -->|approved plans and state| D[Authenticated state service]
+    B -->|frozen outlooks| D
+    D --> E[Terminal front end]
+    F[Market reaction recorder] --> G[Scoring]
+    G --> D
+```
+
+**1. Collection and analysis pipeline.** A scheduled pipeline collects prices, fundamentals, positioning and news from primary public sources, then runs a multi-stage analysis: analyst views per instrument, a bull versus bear debate, a trader proposal and a risk review. Event outlooks are written before each major release and frozen one hour before publication of the data; after the freeze a call can no longer be edited, and revisions before the freeze are append-only.
+
+**2. Deterministic risk engine.** No plan reaches the terminal directly from the analysis layer. Every candidate plan is validated by a separate deterministic engine: the entry must sit on the correct side of the live price for its plan type, the stop is anchored to thesis invalidation, position size follows a fixed percentage of account equity, and aggregate open risk stays within a hard cap. A rejected plan is logged with its reason, and the log is append-only.
+
+**3. Authenticated state service.** A single state service holds the terminal's current state: live plans, outlooks, levels, track record and system status. It issues authenticated sessions, enforces per-account access to plans and settings, rate-limits sign-in attempts, and records authentication events. All data routes require a valid session; the public front-end shell contains no data.
+
+**4. Terminal front end.** A static, single-page terminal served over HTTPS with strict security headers. It renders the state the service publishes, provides charting for manual plans, and hosts the in-terminal assistant, which answers from the same state the terminal renders.
+
+Outcomes are measured, not narrated: signals are followed from issuance to close against the original entry, stop and targets, event outlooks are scored on the first five-minute market reaction by a deterministic classifier, and the scorebook is append-only.
+
+The full design notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Repository structure
 
